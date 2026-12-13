@@ -99,4 +99,14 @@ make install
 mkdir -p "$REPO_ROOT/libs/opus/lib/macOS"
 cp "$BUILD_DIR/stage-opus/lib/libopus.a" "$REPO_ROOT/libs/opus/lib/macOS/"
 
+# Self-check: fail here (with diagnostics) rather than at app link time.
+for lib in \
+  "$REPO_ROOT/libs/FFmpeg/lib/macOS/libavcodec.a" \
+  "$REPO_ROOT/libs/FFmpeg/lib/macOS/libavformat.a" \
+  "$REPO_ROOT/libs/FFmpeg/lib/macOS/libavutil.a" \
+  "$REPO_ROOT/libs/SDL2/lib/macOS/libSDL2.a" \
+  "$REPO_ROOT/libs/opus/lib/macOS/libopus.a"; do
+  ls -lh "$lib"
+  lipo -info "$lib"
+done
 echo "macOS libs built into $REPO_ROOT/libs/{FFmpeg,SDL2,opus}/lib/macOS"
