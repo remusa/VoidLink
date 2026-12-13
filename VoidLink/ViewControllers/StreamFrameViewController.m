@@ -42,12 +42,14 @@
 #import <AVKit/UIWindow.h>
 #endif
 
+#if TARGET_OS_TV
 @interface AVDisplayCriteria()
 @property(readonly) int videoDynamicRange;
 @property(readonly, nonatomic) float refreshRate;
 
 - (id)initWithRefreshRate:(float)arg1 videoDynamicRange:(int)arg2;
 @end
+#endif
 
 static NSString* VLTerminationHintForErrorCode(int errorCode) {
     switch (errorCode) {
@@ -2730,6 +2732,7 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
     });
 }
 
+#if !TARGET_OS_MACCATALYST
 - (void)presentPressureCurveVC{
     if(_oscProfile.pressureCurveEnabled){
         PressureCurveViewController* pressureCurveVC = [[PressureCurveViewController alloc] init];
@@ -2748,6 +2751,8 @@ static __weak StreamFrameViewController *VLSharedStreamFrameViewController = nil
                                    completion:^{}];
     }
 }
+#endif
+
 #endif
 
 

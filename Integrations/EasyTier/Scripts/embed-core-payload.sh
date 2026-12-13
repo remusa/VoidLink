@@ -6,6 +6,7 @@ set -euo pipefail
 case "$PLATFORM_NAME" in
     iphoneos) slice=ios-arm64; supported_platform=iPhoneOS; triple=arm64-apple-ios15.0 ;;
     iphonesimulator) slice=ios-arm64-simulator; supported_platform=iPhoneSimulator; triple=arm64-apple-ios15.0-simulator ;;
+    macosx) echo "EasyTier payload has no macOS slice yet -- skipping embed (EasyTier unavailable on macOS)"; exit 0 ;;
     *) echo "Unsupported ET payload platform: $PLATFORM_NAME" >&2; exit 1 ;;
 esac
 

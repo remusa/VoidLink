@@ -859,7 +859,11 @@ import UIKit
             return true
         }
 
+#if targetEnvironment(macCatalyst)
+        let active = false
+#else
         let active = PublicUtils.iOS17_5Available && PublicUtils.isIPad && PencilHandler.barrelRollChanged
+#endif
         if active {
             UserDefaults.standard.set(true, forKey: "barrelRollHasBeenActiveKey")
         }
@@ -1059,3 +1063,44 @@ import UIKit
         
     @objc public static var globeAsEscape: Bool = false
 }
+
+#if targetEnvironment(macCatalyst)
+// Mac Catalyst stub for PencilHandler (real implementation is iOS/tvOS-only:
+// UIPencilInteraction does not exist on macOS). Mirrors the @objc surface used
+// by StreamView/StreamFrameViewController with inert defaults: no pencil, no
+// hover, no barrel roll on a Mac. Proper Pencil support would need mouse/pen
+// translation in the touch pipeline, which is out of scope for the macOS port.
+@objc public class PencilHandler: UIResponder {
+    @objc public static var shared: PencilHandler?
+    @objc public var streamAspectRatio: Float = 0
+    @objc public var pencilTipOffset: CGPoint = .zero
+    @objc public static var hoverSupported: Bool = false
+    @objc public static var pencilAndHoverMode: PencilAndHoverMode = .pencilOnly
+    @objc public var pencilProEnabled: Bool = false
+    @objc public var reverseBarrelRoll: Bool = false
+    @objc public static var isDrawing: Bool = false
+    @objc public static var isTurningToHover: Bool = false
+    @objc public static var pencilPausesNativeTouch: Bool = false
+    @objc public static var barrelRollChanged: Bool = false
+    @objc public var disableTilt: Bool = false
+    @objc public var latestNormalizedLocation: CGPoint = .zero
+    @objc public static var squeezeStartShortcut: String = ""
+    @objc public static var squeezeEndShortcut: String = ""
+
+    @objc init(streamView: UIView, settings: TemporarySettings) {
+        super.init()
+    }
+
+    @objc public func setupPressureLUT(profile: OSCProfile? = nil) {}
+    @objc public func switchPencilHover() {}
+    @objc public func enablePencilHover() {}
+    @objc public func disablePencilHover() {}
+    @objc public func replaceBrushWith(_ shortcut: String) {}
+    @objc public func replaceEraserWith(_ shortcut: String) {}
+
+    @objc public static func enterDoubleTapShortcuts(in viewController: UIViewController) {}
+    @objc public static func enterBrushShortcut(in viewController: UIViewController) {}
+    @objc public static func enterSqueezeShortcuts(in viewController: UIViewController) {}
+    @objc public static func enterSqueezeEndShortcut(in viewController: UIViewController) {}
+}
+#endif

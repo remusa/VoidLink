@@ -397,16 +397,20 @@ extension SettingsViewController: WidgetPickerViewControllerDelegate {
         switch payload["shortcutIdentifier"] as? String {
         case "eraser":
             profile.eraserShortcut = command
+#if !targetEnvironment(macCatalyst)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 PencilHandler.enterBrushShortcut(in: self)
             }
+#endif
         case "brush":
             profile.brushShortcut = command
         case "squeezePress":
             profile.squeezeStartShortcut = command
+#if !targetEnvironment(macCatalyst)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
                 PencilHandler.enterSqueezeEndShortcut(in: self)
             }
+#endif
         case "squeezeRelease":
             profile.squeezeEndShortcut = command
         default:

@@ -2002,10 +2002,14 @@ protocol MagnifierOnboardingProbe: AnyObject {
                 else {self.nonEditableWidgetLabel = "=DisableSingleTouch".localized}
             case "DISABLETILT":
                 self.nonEditableWidgetLabel = "=disableTilt".localized
+#if !targetEnvironment(macCatalyst)
                 if let pencilHandler = PencilHandler.shared {
                     self.nonEditableWidgetLabel = pencilHandler.disableTilt ? "=enableTilt".localized : "=disableTilt".localized
                 }
                 else {self.nonEditableWidgetLabel = "=disableTilt".localized}
+#else
+                self.nonEditableWidgetLabel = "=disableTilt".localized
+#endif
             default:
                 nonEditableWidgetLabel = ""
             }
@@ -3271,7 +3275,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     // MARK: - Negotiated native mousepad gestures
 
     private enum NativeMousepadTouchPhase { case began, moved, ended, cancelled }
-#if !os(tvOS)
+#if !os(tvOS) && !targetEnvironment(macCatalyst)
     private var nativeMousepadHandler: TrackpadTouchHandler?
     private var nativeMousepadStartPoints: [UITouch: CGPoint] = [:]
     private var nativeMousepadMoved = false
@@ -3279,7 +3283,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
 #endif
 
     private var nativeMousepadGestureActive: Bool {
-#if !os(tvOS)
+#if !os(tvOS) && !targetEnvironment(macCatalyst)
         nativeMousepadHandler != nil
 #else
         false
@@ -3287,7 +3291,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
 
     private func resetNativeMousepadGesture() {
-#if !os(tvOS)
+#if !os(tvOS) && !targetEnvironment(macCatalyst)
         nativeMousepadHandler?.reset()
         nativeMousepadHandler = nil
         nativeMousepadStartPoints.removeAll()
@@ -3303,7 +3307,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
 
     private func handleNativeMousepadTouches(_ touches: Set<UITouch>, with event: UIEvent?,
                                             phase: NativeMousepadTouchPhase) -> Bool {
-#if !os(tvOS)
+#if !os(tvOS) && !targetEnvironment(macCatalyst)
         let current = UITouchUtil.touches(in: self, from: event).filter { $0.type == .direct }
         if nativeMousepadHandler == nil {
             // These flags come from RTSP negotiation and are reset on each new
@@ -4388,9 +4392,11 @@ protocol MagnifierOnboardingProbe: AnyObject {
             }
         case "DISABLETILT":
             if !self.isPencilProEnabled() {break}
+#if !targetEnvironment(macCatalyst)
             if let pencilHandler = PencilHandler.shared {
                 pencilHandler.disableTilt = !pencilHandler.disableTilt
             }
+#endif
         case "BRUSH":
             if !self.isPencilProEnabled() {break}
             var brushShortcut = self.cmdString.replacingOccurrences(of: "BRUSH+", with: "")
@@ -4886,7 +4892,7 @@ protocol MagnifierOnboardingProbe: AnyObject {
     }
     
     private func isPencilProEnabled() -> Bool {
-#if os(tvOS)
+#if os(tvOS) || targetEnvironment(macCatalyst)
         return false
 #else
         if !(PencilHandler.shared?.pencilProEnabled ?? false) {

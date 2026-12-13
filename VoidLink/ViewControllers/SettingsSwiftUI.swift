@@ -5427,7 +5427,7 @@ final class SettingsSession: NSObject, ObservableObject {
     }
 
     fileprivate func pencilTipOffsetChanged() {
-#if os(tvOS)
+#if os(tvOS) || targetEnvironment(macCatalyst)
         itemRegistry.pencilTipOffset.value = false
         return
 #else
@@ -5441,7 +5441,7 @@ final class SettingsSession: NSObject, ObservableObject {
     }
 
     fileprivate func pressureCurveChanged() {
-#if os(tvOS)
+#if os(tvOS) || targetEnvironment(macCatalyst)
         itemRegistry.pressureCurve.value = false
         return
 #else
@@ -5455,7 +5455,7 @@ final class SettingsSession: NSObject, ObservableObject {
     }
 
     fileprivate func doubleTapShortcutChanged() {
-#if os(tvOS)
+#if os(tvOS) || targetEnvironment(macCatalyst)
         itemRegistry.doubleTapShortcut.value = false
         return
 #else
@@ -5470,7 +5470,7 @@ final class SettingsSession: NSObject, ObservableObject {
     }
 
     fileprivate func squeezeShortcutChanged() {
-#if os(tvOS)
+#if os(tvOS) || targetEnvironment(macCatalyst)
         itemRegistry.squeezeShortcut.value = false
         return
 #else

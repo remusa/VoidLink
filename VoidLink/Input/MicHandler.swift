@@ -17,6 +17,7 @@ import MediaPlayer
     @objc optional func micHandler(_ handler: MicHandler, didFailWithError error: NSError)
 }
 
+#if !targetEnvironment(macCatalyst)
 @objcMembers
 public class MicHandler: NSObject {
     private static let instanceLock = NSLock()
@@ -1635,5 +1636,55 @@ private final class TVMicDevicePickerCoordinator: NSObject, AVContinuityDevicePi
     var didCancel: (() -> Void)?
     func continuityDevicePicker(_ pickerViewController: AVContinuityDevicePickerViewController, didConnect device: AVContinuityDevice) { didConnect?(device) }
     func continuityDevicePickerDidCancel(_ pickerViewController: AVContinuityDevicePickerViewController) { didCancel?() }
+}
+#endif
+
+#else
+// macOS (Mac Catalyst) stub: mic passthrough relies on AVAudioSession, which does
+// not exist on macOS. The proper implementation would use a CoreAudio HAL input
+// device; until then the feature reports "no permission" and stays inert, which
+// callers already handle (redirectMic simply never activates).
+@objcMembers
+public class MicHandler: NSObject {
+    private static let instanceLock = NSLock()
+    private static weak var activeInstance: MicHandler?
+    @objc public static var sharedInstance: MicHandler? {
+        MicHandler.instanceLock.lock()
+        defer { MicHandler.instanceLock.unlock() }
+        return activeInstance
+    }
+
+    public weak var delegate: MicHandlerDelegate?
+
+    @objc public convenience init(useBuiltinMic: Bool) {
+        self.init(useBuiltinMic: useBuiltinMic, voiceProcessing: false)
+    }
+
+    @objc public convenience init(useBuiltinMic: Bool, voiceProcessing: Bool) {
+        self.init(useBuiltinMic: useBuiltinMic, voiceProcessing: voiceProcessing, deferCapture: false)
+    }
+
+    @objc public init(useBuiltinMic: Bool, voiceProcessing: Bool, deferCapture: Bool) {
+        super.init()
+        MicHandler.instanceLock.lock()
+        MicHandler.activeInstance = self
+        MicHandler.instanceLock.unlock()
+    }
+
+    @objc public func startTapping() {}
+    @objc public func stopTapping(stopEngine: Bool) {}
+    @objc public func setMicMuted(_ muteMic: Bool) {}
+    @objc public func setMicMuted(_ muteMic: Bool, compensateVolume: Bool) {}
+    @objc(prepareSystemVolumeRestoreInView:)
+    public func prepareSystemVolumeRestore(in view: UIView) {}
+    @objc public func clean() {}
+
+    @objc public static func setVolume(_ linearVolume: Float) {}
+
+    @objc static func requestPermission(_ completion: ((Bool) -> Void)? = nil) {
+        completion?(false)
+    }
+
+    @objc static func permissionGranted() -> Bool { false }
 }
 #endif

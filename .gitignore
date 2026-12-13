@@ -16,3 +16,8 @@ build-home/
 README.md
 
 /AGENTS.md
+
+# macOS (Catalyst) libs are built by CI / BuildScripts/build-macos-libs.sh
+libs/FFmpeg/lib/macOS/
+libs/SDL2/lib/macOS/
+libs/opus/lib/macOS/
