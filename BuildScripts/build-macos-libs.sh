@@ -52,8 +52,7 @@ cd ffmpeg-6.1
   --enable-muxer=mov,mp4 --enable-protocol=file
 make -j"$JOBS"
 make install
-cd "$REPO_ROOT/libs/FFmpeg/lib/macOS"
-mkdir -p .
+mkdir -p "$REPO_ROOT/libs/FFmpeg/lib/macOS"
 cp "$BUILD_DIR/stage-ffmpeg/lib/libavcodec.a" \
    "$BUILD_DIR/stage-ffmpeg/lib/libavformat.a" \
    "$BUILD_DIR/stage-ffmpeg/lib/libavutil.a" .
