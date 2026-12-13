@@ -12,7 +12,6 @@ SourcePackages/
 .build-cache/
 build-home/
 *.xccheckout
-.github
 README.md
 
 /AGENTS.md
@@ -21,3 +20,9 @@ README.md
 libs/FFmpeg/lib/macOS/
 libs/SDL2/lib/macOS/
 libs/opus/lib/macOS/
+
+# macOS (Catalyst) CI lives in .github/workflows/build-macos.yml on the fork;
+# upstream ignores .github, so the negation below keeps the workflow tracked.
+!.github/
+!.github/workflows/
+!.github/workflows/build-macos.yml
