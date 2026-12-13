@@ -24,7 +24,11 @@ import SVGKit
         }
 
         guard let svg = SVGKImage(data: data) else {
-            fatalError("Failed to load SVG \(file)")
+            // SVGKit fails to parse under Mac Catalyst (returns nil for every
+            // bundled SVG). Degrade to an empty layer instead of aborting the
+            // app: these are cosmetic stick-wheel decorations.
+            NSLog("GraphicUtils: SVGKImage failed to parse %@ -- skipping layer", file)
+            return CALayer()
         }
         
         return _makeSVGLayer(
