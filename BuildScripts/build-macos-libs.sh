@@ -55,7 +55,8 @@ make install
 mkdir -p "$REPO_ROOT/libs/FFmpeg/lib/macOS"
 cp "$BUILD_DIR/stage-ffmpeg/lib/libavcodec.a" \
    "$BUILD_DIR/stage-ffmpeg/lib/libavformat.a" \
-   "$BUILD_DIR/stage-ffmpeg/lib/libavutil.a" .
+   "$BUILD_DIR/stage-ffmpeg/lib/libavutil.a" \
+   "$REPO_ROOT/libs/FFmpeg/lib/macOS/"
 cd "$BUILD_DIR"
 
 # ---------------------------------------------------------------- SDL2
